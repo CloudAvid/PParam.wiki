@@ -46,33 +46,16 @@ The '''XListIterator''' class contains functions that search and iterate on list
 # '''XList'''
 # '''XListConstIterator<T>'''
 This class introduced three protected member that have a duty to point to end of list, point to locked node and point to the list. This class has two implicit constructor and one explicit constructor that initialize the new node of list and increment the usage of this node. The public function of this class:
-* '''''operator++()''''' the operator first lock this node then release it and go to next node and read data, finally access to new node and unlock previous node. (++node).
-<code>
-XListIterator<T>& operator++() {
-    lock ();
-    release ();
-    _M_node = _M_node−>_M_next ;
-    access () ;
-    unlock ( ) ;
-    return * this ;
-}
-</code>
-* operator++(int) like previous operator but before iteration read node data and then
-iterate to next node. (node++).
-• operator- -() this operator iterate back on list and other function like operator++().
-(–node)
-• operator- -(int)
-• operator=(const XListIterator<T> &) this operator first release this node so lock
-it, decrease the usage and unlock it, then replace new node to the list and finally
-increment the usage of this node.
-• operator==(const XListIterator<T> &) this operator is used for equivalent of two
-node.
-• Operator!=(const XListIterator<T> &) this operator is used for non-equivalent of
-two node.
-• fini() this function is for finalize the iteration, so release current node and set node
-position to null. Before set null position the function should release the usage of this
-node.
-• is_finied() this function says that we reach at end of list or no with Boolean variable.
-In fact it compare end of list with NULL.
+* '''''operator++()''''' the operator first lock this node then release it by increase ''usageNO'' then go to next node and read data, finally access to new node and unlock previous node. (++node).
+* '''''operator++(int)''''' like previous operator but before iteration read node data and then iterate to next node. (node++).
+* '''''operator--()''''' this operator iterate back on list and other function like operator++().(--node)
+* '''''operator--(int)''''' like previous operator but before iteration read node data and then iterate to previous node. (node--).
+* '''''operator=(XListIterator<T> &)''''' the assign operator means create a new copy of iteration, so we would 
+increment usage of target node. this operator first release this node so first lock it, decrease the usage and unlock it, because we replace the new node and previous node should release. after replace new node to the list, increment the usage of this node.
+* '''''operator==(XListIterator<T> &)''''' this function operator is used for equivalent of two node.
+* '''''Operator!=(XListIterator<T> &)''''' this function operator is used for non-equivalent of two node.
+* '''''fini()''''' this function is for finalize the iteration, so release current node and set node position to null. Before set null position the function should release the usage of this node.
+* '''''is_finied()''''' and '''''is_end()''''' functions says that we reach at end of list or no with Boolean variable. In fact it compare end of list with NULL.
+
 
 
