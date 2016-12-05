@@ -16,10 +16,8 @@ With the knowledge of RCU, the XList class introduced, that implement the RCU co
 * _XList_base
 * XList
 
-In the XList_model we model the relation of these classes. Now look at member and functionality
+In the [http://bayanbox.ir/view/3406663668809514379/XList-model.pdf XList_model] we model the relation of these classes. Now look at member and functionality
 of classes.
-
-[http://bayanbox.ir/view/3406663668809514379/XList-model.pdf XList_model]
 
 =='''2.1 _XListNode_base class'''==
 First class is '''_XListNode_base''', that record and care concurrent usage of data. This class is template and accepts any type of data as well as it has four protected variables like:
