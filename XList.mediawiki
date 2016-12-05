@@ -1,9 +1,7 @@
 
 ='''1 Introduction'''=
 
-RCU(Read-Copy Update) achieves scalability improvements by allowing reads to occur concurrently with up-
-dates. RCU supports concurrency between a single updater and multiple readers. RCU is
-made up of three fundamental mechanisms:
+RCU(Read-Copy Update) achieves scalability improvements by allowing reads to occur concurrently with updates. RCU supports concurrency between a single updater and multiple readers. RCU is made up of three fundamental mechanisms:
 # Publish-Subscribe Mechanism (for insertion)
 # Wait For Pre-Existing RCU Readers to Complete (for deletion)
 # Maintain Multiple Versions of Recently Updated Objects (for readers)
