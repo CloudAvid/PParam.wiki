@@ -84,4 +84,46 @@ To erase node at given position we would care concurrent access to target node. 
 # '''''xerase_prepare(iterator)''''' first of all this function check that have permission to erase node. if there is no erasing process change previous pointer of next node. by change the pointer access to previous and next node because no one could not remove it. in the next step we release node without lock, because we want erase it from list not destroy it. Finally change next pointer of previous node and previous pointer of next node that cause remove node in list. this operation should done in critical section.
 # '''''xerase(iterator)''''' this function destroy the node. So destructor of the node would wait to finish all concurrent access to the node. It get previous and next node then release, finalize and destroy node. finally release previous and next node with considering access to node by locking and unlocking.
 
+='''3 Example'''=
+Now we explain an example of XList. for add node to the list use push_back(const value_type &). that means you should add constant value to the list.
+
+<source lang=c style="border:3px dashed blue">
+#include <iostream>
+#include <xlist.hpp>
+using namespace std;
+using namespace pparam;
+template <typename T>
+void print (XList<T>* xlist) {
+        for (XListIterator<T> itr = xlist->begin(); itr != xlist->end(); ++itr) {
+                cout << *itr << "<-->";
+        }
+        cout << endl;
+}
+int main()
+{
+        XList<int> xlist;
+        for (int i = 0; i < 9; i++) {
+                xlist.push_back(i);
+        }
+        print(&xlist);
+        xlist.pop_back();
+        xlist.pop_back();
+        print(&xlist);
+        XListIterator<int> iterator = xlist.begin();
+        iterator.operator++();
+        xlist.xerase_prepare(iterator);
+        xlist.xerase(iterator);
+        print(&xlist)
+        return 0;
+}
+</source>
+the output of example source code is:
+<br />
+<pre style="color: red">
+0<-->1<-->2<-->3<-->4<-->5<-->6<-->7<-->8<-->9<-->
+0<-->1<-->2<-->3<-->4<-->5<-->6<-->7<-->
+0<-->2<-->3<-->4<-->5<-->6<-->7<-->
+</pre>
+
+
 
