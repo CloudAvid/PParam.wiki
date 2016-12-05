@@ -71,3 +71,15 @@ typename _Alloc :: templaterebind<_Ty> :: other
 </code>
 It means the ''_Alloc'' template is used to obtain objects of some type. The container may have an internal need to allocate objects of a different type. For example, when you have a ''std::list<T, A>'', the allocator ''A'' is meant to allocate objects of type ''T'' but the ''std::list<T,A>'' actually needs to allocate objects of some node type. Calling the node type ''_Ty'', the ''std::list<T, A>'' needs to get hold of an allocator for ''_Ty'' objects which is using the allocation mechanism provided by ''A'' [http://stackoverflow.com/questions/14148756/what-does-template-rebind-do [1]]. The ''_XList_impl'' structure has two constructor and two function that lock and unlock the node. Then '''_XList_base''' class use this data structure to get node allocator.
 
+=='''2.6 XList'''==
+Finally we proceed to describe functionality of XList class.The functions of this class are:
+* '''''begin()''''' this function lock the node then introduce iterator that returns an iterator pointing to the first element in the vector and finally unlock the node.
+* '''''end()''''' this function return an iterator pointing to the end element in the vector. '''''rbegin()''''' this function return reserve iterator that pointing to begin of list.
+* '''''rend()''''' this function return reserve iterator that pointing to end of list. in [http://bayanbox.ir/view/6745994258736030109/rbegin.png picture] show the difference between rbegin, begin, end, rend.
+* '''''cbegin()''''' and '''''cend()''''' functions return the const_iterator. It is a reference to a con-
+stant value (const T &) and prevents modification of the referenced value.
+* '''''push_back()''''' this function add data to end of list. It create node and update the
+next and previous pointer of list.
+* '''''pop_back()''''' this function delete last node of list.
+To erase node at given position we would care concurrent access to target node. Erase
+would be done in two steps:
