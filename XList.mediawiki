@@ -73,7 +73,8 @@ It means the ''_Alloc'' template is used to obtain objects of some type. The con
 Finally we proceed to describe functionality of XList class.The functions of this class are:
 * '''''begin()''''' this function lock the node then introduce iterator that returns an iterator pointing to the first element in the vector and finally unlock the node.
 * '''''end()''''' this function return an iterator pointing to the end element in the vector. '''''rbegin()''''' this function return reserve iterator that pointing to begin of list.
-* '''''rend()''''' this function return reserve iterator that pointing to end of list. in [http://bayanbox.ir/view/6745994258736030109/rbegin.png picture] show the difference between rbegin, begin, end, rend.
+* '''''rend()''''' this function return reserve iterator that pointing to end of list. in figure 1 show the difference between rbegin, begin, end, rend.
+[[http://bayanbox.ir/view/6745994258736030109/rbegin.png|center|figure 1|alt=octocat]]
 * '''''cbegin()''''' and '''''cend()''''' functions return the const_iterator. It is a reference to a constant value (const T &) and prevents modification of the referenced value.
 * '''''push_back()''''' this function add data to end of list. the function create node and update the list with it.
 it change the next and previous pointer of list with access to node. without access to the node, it may someone remove it and pointers not change correctly.
