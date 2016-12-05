@@ -62,7 +62,12 @@ The protected functions are:
 * '''''unlock()''''' unlock the node and assign NULL to the ''lockedNode'' variable.
 * '''''release()''''' is like '''''release()'''''' function in '''_XListNode_base''' class.
 * '''''access()''''' is like '''''access()''''' function in '''_XListNode_base''' class.
-
-
-
+=='''2.4 XListConstIterator'''==
+The '''XListConstIterator''' class member and functions are similar to '''XListIterator''' class. But this class made constant pointer and reference. also '''Xlist''' class is only friend of this class.
+=='''2.5 _XList_base'''==
+The '''_XList_base''' class is super class. This class has data structure by name of ''_XList_impl'' that inheritance from ''_Node_alloc_type'' data structure. The ''_Node_alloc_type'' is defined like:
+<code>
+typename _Alloc :: templaterebind<_Ty> :: other
+</code>
+It means the ''_Alloc'' template is used to obtain objects of some type. The container may have an internal need to allocate objects of a different type. For example, when you have a ''std::list<T, A>'', the allocator ''A'' is meant to allocate objects of type ''T'' but the ''std::list<T,A>'' actually needs to allocate objects of some node type. Calling the node type ''_Ty'', the ''std::list<T, A>'' needs to get hold of an allocator for ''_Ty'' objects which is using the allocation mechanism provided by ''A''[http://stackoverflow.com/questions/14148756/what-does-template-rebind-do 1]. The ''_XList_impl'' structure has two constructor and two function that lock and unlock the node. Then _XList_base class use this data structure to get node allocator.
 
