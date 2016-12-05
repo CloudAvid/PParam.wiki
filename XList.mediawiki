@@ -1,0 +1,37 @@
+
+='''1 Introduction'''=
+
+RCU(Read-Copy Update) achieves scalability improvements by allowing reads to occur concurrently with up-
+dates. RCU supports concurrency between a single updater and multiple readers. RCU is
+made up of three fundamental mechanisms:
+# Publish-Subscribe Mechanism (for insertion)
+# Wait For Pre-Existing RCU Readers to Complete (for deletion)
+# Maintain Multiple Versions of Recently Updated Objects (for readers)
+
+='''2 Implement RCU with XList'''=
+
+With the knowledge of RCU, the XList class introduced, that implement the RCU concepts. In XList, reads(concurrent accesses) to any node of list means ”iterators” have been located on that node. XList supports cocurrently multiple reads with one write at a time. To do this six class is considered. List of this classes are:
+* _XListNode_base
+* XListNode
+* XListConstIterator
+* XListIterator
+* _XList_base
+* XList
+
+In the XList_model we model the relation of these classes. Now look at member and functionality
+of classes.
+
+[http://bayanbox.ir/view/3406663668809514379/XList-model.pdf XList_model]
+
+=='''2.1 _XListNode_base class'''==
+First class is '''_XListNode_base''', that record and care concurrent usage of data. This class is template and accepts any type of data as well as it has four protected variables like:
+* ''usageNO'' number of concurrent usage of this node. Type of this parameter is atomic. Atomic types are types that encapsulate a value whose access is guaranteed to not cause data races and can be used to synchronize memory accesses among different threads.
+* ''n_lock'' use for locking to manage decrement changes of ''usageNO''. Type of this parameter is ''mutex'' that use for sharing resources in multiple program threads.
+* ''usage_cond'' member variable is defined as ''pthread_cond_t'' that monitor condition of decrement changes of ''usageNO''. By calling '''''inc_usage()''''' and '''''dec_usage()''''' this variable change.
+* ''is_erasing'' determining the deletion process is on this node. 
+some function of this class are:
+* '''''waitForUsage()''''' is protected function that lock node and wait to finish all concurrent usage then unlock the node.
+* The '''''access()''''' function is for new access to node so call '''''inc_usage()''''' function that cause increment of ''usageNO'' by “1”. The '''''release()''''' function finish the access to the node.
+*To prevent concurrent erasing element we call '''''erasing()''''' function. If another erasing process exists on this node, so erasing couldn’t be continued. But this is the first erasing process start erase.
+
+
