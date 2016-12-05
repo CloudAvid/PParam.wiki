@@ -50,12 +50,19 @@ This class introduced three protected member that have a duty to point to end of
 * '''''operator++(int)''''' like previous operator but before iteration read node data and then iterate to next node. (node++).
 * '''''operator--()''''' this operator iterate back on list and other function like operator++().(--node)
 * '''''operator--(int)''''' like previous operator but before iteration read node data and then iterate to previous node. (node--).
-* '''''operator=(XListIterator<T> &)''''' the assign operator means create a new copy of iteration, so we would 
-increment usage of target node. this operator first release this node so first lock it, decrease the usage and unlock it, because we replace the new node and previous node should release. after replace new node to the list, increment the usage of this node.
+* '''''operator=(XListIterator<T> &)''''' the assign operator means create a new copy of iteration, so we would increment usage of target node. this operator first release this node so first lock it, decrease the usage and unlock it, because we replace the new node and previous node should release. after replace new node to the list, increment the usage of this node.
 * '''''operator==(XListIterator<T> &)''''' this function operator is used for equivalent of two node.
 * '''''Operator!=(XListIterator<T> &)''''' this function operator is used for non-equivalent of two node.
 * '''''fini()''''' this function is for finalize the iteration, so release current node and set node position to null. Before set null position the function should release the usage of this node.
 * '''''is_finied()''''' and '''''is_end()''''' functions says that we reach at end of list or no with Boolean variable. In fact it compare end of list with NULL.
+* '''''on_element()''''' and '''''on_element()''''' functions says that iterating done on any node or no. these functions answer our request by return boolean type.
+* '''''reset()''''' this function reset the iteration with assign NULL to the class variables. That is because after use of iterator for node deletion it would be reset for future uses.
+The protected functions are:
+* '''''lock()''''' if node has value, put the value of node into ''lockedNode'' and lock the node.
+* '''''unlock()''''' unlock the node and assign NULL to the ''lockedNode'' variable.
+* '''''release()''''' is like '''''release()'''''' function in '''_XListNode_base''' class.
+* '''''access()''''' is like '''''access()''''' function in '''_XListNode_base''' class.
+
 
 
 
