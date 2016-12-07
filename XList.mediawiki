@@ -1,100 +1,25 @@
 
 ='''1 Introduction'''=
 
-RCU(Read-Copy Update) achieves scalability improvements by allowing reads to occur concurrently with updates. RCU supports concurrency between a single updater and multiple readers. RCU is made up of three fundamental mechanisms:
+XList is c++ library that implement RCU. Read-Copy Update(RCU) is a computer operating system synchronization mechanism. This mechanism achieves scalability improvements by allowing reads to occur concurrently with updates. RCU supports concurrency between a single updater and multiple readers. RCU is made up of three fundamental mechanisms:
 # Publish-Subscribe Mechanism (for insertion)
 # Wait For Pre-Existing RCU Readers to Complete (for deletion)
 # Maintain Multiple Versions of Recently Updated Objects (for readers)
 
-='''2 Implement RCU with XList'''=
+='''2 Simple Xlist Example'''=
+To learn XList functions we explain an example like bellow code. In case of insert node to the list use '''''push_back(const value_type &)'''''. That means you should add constant value to the list. Also, if you want to remove node use '''''pop_back()''''' function that remove end node. If you want to remove specific node use '''''erase(iterator)''''' function.
 
-With the knowledge of RCU, the XList class introduced, that implement the RCU concepts. In XList, reads(concurrent accesses) to any node of list means ”iterators” have been located on that node. XList supports cocurrently multiple reads with one write at a time. To do this six class is considered. List of this classes are:
-* _XListNode_base
-* XListNode
-* XListConstIterator
-* XListIterator
-* _XList_base
-* XList
-
-In the [http://bayanbox.ir/view/3406663668809514379/XList-model.pdf XList_model] we model the relation of these classes. Now look at member and functionality
-of classes.
-
-=='''2.1 _XListNode_base class'''==
-First class is '''_XListNode_base''', that record and care concurrent usage of data. This class is template and accepts any type of data as well as it has four protected variables like:
-* ''usageNO'' number of concurrent usage of this node. Type of this parameter is atomic. Atomic types are types that encapsulate a value whose access is guaranteed to not cause data races and can be used to synchronize memory accesses among different threads.
-* ''n_lock'' use for locking to manage decrement changes of ''usageNO''. Type of this parameter is ''mutex'' that use for sharing resources in multiple program threads.
-* ''usage_cond'' member variable is defined as ''pthread_cond_t'' that monitor condition of decrement changes of ''usageNO''. By calling '''''inc_usage()''''' and '''''dec_usage()''''' this variable change.
-* ''is_erasing'' determining the deletion process is on this node. 
-some function of this class are:
-* '''''waitForUsage()''''' is protected function that lock node and wait to finish all concurrent usage then unlock the node.
-* The '''''access()''''' function is for new access to node so call '''''inc_usage()''''' function that cause increment of ''usageNO'' by “1”. The '''''release()''''' function finish the access to the node.
-*To prevent concurrent erasing element we call '''''erasing()''''' function. If another erasing process exists on this node, so erasing couldn’t be continued. But this is the first erasing process start erase.
-
-=='''2.2 XListNode'''==
-Second class is '''XListNode''', that inherited from '''_XListNode_base'''. This class has three friend class:
-# '''XListIterator'''
-# '''XListConstIterator'''
-# '''XList'''
-Constructor of this class get the data in template type and create the node. For destructing this class we must wait to finish all concurrent usage to this node. To get data located in node use the '''''get_data()''''' function. this function returns template data as output of this function.
-
-=='''2.3 XListIterator'''==
-The '''XListIterator''' class contains functions that search and iterate on list of nodes. Due to the list iteration it has two friend class like:
-# '''XList'''
-# '''XListConstIterator<T>'''
-This class introduced three protected member that have a duty to point to end of list, point to locked node and point to the list. This class has two implicit constructor and one explicit constructor that initialize the new node of list and increment the usage of this node. The public function of this class:
-* '''''operator++()''''' the operator first lock this node then release it by increase ''usageNO'' then go to next node and read data, finally access to new node and unlock previous node. (++node).
-* '''''operator++(int)''''' like previous operator but before iteration read node data and then iterate to next node. (node++).
-* '''''operator--()''''' this operator iterate back on list and other function like operator++().(--node)
-* '''''operator--(int)''''' like previous operator but before iteration read node data and then iterate to previous node. (node--).
-* '''''operator=(XListIterator<T> &)''''' the assign operator means create a new copy of iteration, so we would increment usage of target node. this operator first release this node so first lock it, decrease the usage and unlock it, because we replace the new node and previous node should release. after replace new node to the list, increment the usage of this node.
-* '''''operator==(XListIterator<T> &)''''' this function operator is used for equivalent of two node.
-* '''''Operator!=(XListIterator<T> &)''''' this function operator is used for non-equivalent of two node.
-* '''''fini()''''' this function is for finalize the iteration, so release current node and set node position to null. Before set null position the function should release the usage of this node.
-* '''''is_finied()''''' and '''''is_end()''''' functions says that we reach at end of list or no with Boolean variable. In fact it compare end of list with NULL.
-* '''''on_element()''''' and '''''on_element()''''' functions says that iterating done on any node or no. these functions answer our request by return boolean type.
-* '''''reset()''''' this function reset the iteration with assign NULL to the class variables. That is because after use of iterator for node deletion it would be reset for future uses.
-The protected functions are:
-* '''''lock()''''' if node has value, put the value of node into ''lockedNode'' and lock the node.
-* '''''unlock()''''' unlock the node and assign NULL to the ''lockedNode'' variable.
-* '''''release()''''' is like '''''release()'''''' function in '''_XListNode_base''' class.
-* '''''access()''''' is like '''''access()''''' function in '''_XListNode_base''' class.
-=='''2.4 XListConstIterator'''==
-The '''XListConstIterator''' class member and functions are similar to '''XListIterator''' class. But this class made constant pointer and reference. also '''Xlist''' class is only friend of this class.
-=='''2.5 _XList_base'''==
-The '''_XList_base''' class is super class. This class has data structure by name of ''_XList_impl'' that inheritance from ''_Node_alloc_type'' data structure. The ''_Node_alloc_type'' is defined like:
-
-<code>
-typename _Alloc :: templaterebind<_Ty> :: other
-</code>
-
-It means the ''_Alloc'' template is used to obtain objects of some type. The container may have an internal need to allocate objects of a different type. For example, when you have a ''std::list<T, A>'', the allocator ''A'' is meant to allocate objects of type ''T'' but the ''std::list<T,A>'' actually needs to allocate objects of some node type. Calling the node type ''_Ty'', the ''std::list<T, A>'' needs to get hold of an allocator for ''_Ty'' objects which is using the allocation mechanism provided by ''A'' [http://stackoverflow.com/questions/14148756/what-does-template-rebind-do [1]]. The ''_XList_impl'' structure has two constructor and two function that lock and unlock the node. Then '''_XList_base''' class use this data structure to get node allocator.
-
-=='''2.6 XList'''==
-Finally we proceed to describe functionality of XList class.The functions of this class are:
-* '''''begin()''''' this function lock the node then introduce iterator that returns an iterator pointing to the first element in the vector and finally unlock the node.
-* '''''end()''''' this function return an iterator pointing to the end element in the vector. '''''rbegin()''''' this function return reserve iterator that pointing to begin of list.
-* '''''rend()''''' this function return reserve iterator that pointing to end of list. in figure 1 show the difference between rbegin, begin, end, rend.
-[[http://bayanbox.ir/view/6745994258736030109/rbegin.png|center|figure1]]
-* '''''cbegin()''''' and '''''cend()''''' functions return the const_iterator. It is a reference to a constant value (const T &) and prevents modification of the referenced value.
-* '''''push_back()''''' this function add data to end of list. the function create node and update the list with it.
-it change the next and previous pointer of list with access to node. without access to the node, it may someone remove it and pointers not change correctly.
-* '''''pop_back()''''' this function delete last node of list.
-
-To erase node at given position we would care concurrent access to target node. Erase would be done in two steps:
-# '''''xerase_prepare(iterator)''''' first of all this function check that have permission to erase node. if there is no erasing process change previous pointer of next node. by change the pointer access to previous and next node because no one could not remove it. in the next step we release node without lock, because we want erase it from list not destroy it. Finally change next pointer of previous node and previous pointer of next node that cause remove node in list. this operation should done in critical section.
-# '''''xerase(iterator)''''' this function destroy the node. So destructor of the node would wait to finish all concurrent access to the node. It get previous and next node then release, finalize and destroy node. finally release previous and next node with considering access to node by locking and unlocking.
-
-='''3 Example'''=
-Now we explain an example of XList. for add node to the list use push_back(const value_type &). that means you should add constant value to the list.
-
-<source lang=c style="border:3px dashed blue">
+<source lang=cpp line>
 #include <iostream>
 #include <xlist.hpp>
+
 using namespace std;
 using namespace pparam;
+
 template <typename T>
 void print (XList<T>* xlist) {
-        for (XListIterator<T> itr = xlist->begin(); itr != xlist->end(); ++itr) {
+        for (XListIterator<T> itr = xlist->begin(); itr != xlist->end(); 
+                        ++itr) {
                 cout << *itr << "<-->";
         }
         cout << endl;
@@ -125,5 +50,83 @@ the output of example source code is:
 0<-->2<-->3<-->4<-->5<-->6<-->7<-->
 </pre>
 
+='''3 XList library'''=
+With the knowledge of RCU, the XList class introduced, that implement the RCU mechanism. In XList, reads(concurrent accesses) to any node of list means ”iterators” have been located on that node. XList supports concurrently multiple reads with one write at a time. To do this six class is considered. List of this classes are:
+
+* XList
+* _XList_base
+* XListIterator
+* XListConstIterator
+* XListNode
+* _XListNode_base
+
+In the [http://support.pdnsoft.com/docs/docs-pics/PParam/XList-model.pdf XList_model]  we model the relation of these classes. Now look at member and functionality of classes. 
+
+=='''3.1 XList'''==
+Finally we proceed to describe functionality of XList class.The functions of this class are:
+* The '''''begin()''''' function lock the node that no one can not remove it. in next step create iterator that returns an iterator pointing to the first element in the vector and finally unlock the node.
+* The '''''end()''''' function return an iterator pointing to the end element in the vector. 
+* The '''''rbegin()''''' function return reserve iterator that pointing to begin of list.
+* The '''''rend()''''' function return reserve iterator that pointing to end of list. in figure 2 show the difference between rbegin, begin, end, rend.
+[[http://bayanbox.ir/view/6745994258736030109/rbegin.png|center|figure2]]
+* The '''''cbegin()''''' and '''''cend()''''' functions return the const_iterator. It is a reference to a constant value (const T &) and prevents modification of the referenced value.
+* The '''''push_back()''''' function add data to end of list. The function create node and update the list with it.
+This function change the next and previous pointer of list with access to node. Without access to the node, it may someone remove it and pointers not change correctly.
+* The '''''pop_back()''''' function delete Latest node of list.
+To erase node at given position we would care concurrent access to target node. The '''''erase(iterator pos)''''' function would be done in two steps:
+# The '''''xerase_prepare(iterator)''''' function at first check that it have permission to erase node. because there is no erasing process change previous pointer of next node. By change the pointer access to previous and next node because no one could not remove it. In the next step we release node without lock, because we want erase it from list not destroy it. Finally change next pointer of previous node and previous pointer of next node that cause remove node in list. This operation should done in critical section.
+# The '''''xerase(iterator)''''' function destroy the node. So destructor of the node would wait to finish all concurrent access to the node. It get previous and next node then release, finalize and destroy node. finally release previous and next node with considering access to node by locking and unlocking.
+
+=='''3.2 _XList_base'''==
+The '''_XList_base''' class is super class. This class has data structure by name of ''_XList_impl'' that inheritance from ''_Node_alloc_type'' data structure. The ''_Node_alloc_type'' is defined like:
+<source lang=cpp line>
+typename _Alloc :: templaterebind<_Ty> :: other
+</source>
+It means the ''_Alloc'' template is used to obtain objects of some type. The container may have an internal need to allocate objects of a different type. For example, when you have a ''std::list<T, A>'', the allocator ''A'' is meant to allocate objects of type ''T'' but the ''std::list<T,A>'' actually needs to allocate objects of some node type. Calling the node type ''_Ty'', the ''std::list<T, A>'' needs to get hold of an allocator for ''_Ty'' objects which is using the allocation mechanism provided by ''A'' [http://stackoverflow.com/questions/14148756/what-does-template-rebind-do [1]]. The ''_XList_impl'' structure has two constructor and two function that lock and unlock the node. Then '''_XList_base''' class use this data structure to get node allocator.
+
+=='''3.3 XListIterator'''==
+The '''XListIterator''' class contains functions that search and iterate on list of nodes. Due to the list iteration it has two friend class like:
+# '''XList'''
+# '''XListConstIterator<T>'''
+This class introduced three protected member that have a duty to point to end of list, point to locked node and point to the list. This class has two implicit constructor and one explicit constructor that initialize the new node of list and increment the usage of this node. The public function of this class:
+* The '''''operator++()''''' operator first lock this node then release it by decrease ''usageNO'' then go to next node and read data, finally access to new node and unlock previous node. (++node).
+* The '''''operator++(int)''''' operator like previous operator but before iteration read node data and then iterate to next node. (node++).
+* The '''''operator--()''''' operator iterate back on list and other function like operator++().(--node)
+* The '''''operator--(int)''''' operator like previous operator but before iteration read node data and then iterate to previous node. (node--).
+* The '''''operator=(XListIterator<T> &)''''' operator means create a new copy of iteration, so we would increment usage of target node. This operator first release this node so first lock it, decrease the usage and unlock it. Because we replace the new node and previous node should release. After replace new node to the list, increment the usage of this node.
+* The '''''operator==(XListIterator<T> &)''''' operator is used for equivalent of two node.
+* The '''''Operator!=(XListIterator<T> &)''''' operator is used for non-equivalent of two node.
+* The '''''is_finied()''''' and '''''is_end()''''' functions says that we reach at end of list or no with Boolean variable. In fact it compare end of list with NULL.
+* The '''''on_element()''''' and '''''on_node()''''' functions says that iterating done on any node or no. These functions answer our request by return boolean type.
+* The '''''reset()''''' function reset the iteration with assign NULL to the class variables. That is because after use of iterator for node deletion it would be reset for future uses.
+* The '''''fini()''''' function is for finalize the iteration, so release current node and set node position to null. Before set null position the function should release the usage of this node.
+The protected functions are:
+* The '''''lock()''''' function in case of node value, put the value of node into ''lockedNode'' and lock the node.
+* The '''''unlock()''''' function unlock the node and assign NULL to the ''lockedNode'' variable.
+* The '''''release()''''' is like '''''release()'''''' function in '''_XListNode_base''' class.
+* The '''''access()''''' is like '''''access()''''' function in '''_XListNode_base''' class.
+
+=='''3.4 XListConstIterator'''==
+The '''XListConstIterator''' class member and functions are similar to '''XListIterator''' class. But this class made constant pointer and reference. Also '''Xlist''' class is only friend of this class.
 
 
+=='''3.5 XListNode'''==
+Second class is '''XListNode''', that inherited from '''_XListNode_base'''. This class has three friend class:
+# '''XListIterator'''
+# '''XListConstIterator'''
+# '''XList'''
+Constructor of this class get the data in template type and create the node. For destructing this class we must wait to finish all concurrent usage to this node. To get data located in node use the '''''get_data()''''' function. This function returns template data as output of this function.
+
+=='''3.6 _XListNode_base class'''==
+First class is '''_XListNode_base''', that record and care concurrent usage of data. This class is template and accepts any type of data as well as it has four protected variables like:
+* ''usageNO'' number of concurrent usage of this node. Type of this parameter is atomic. Atomic types are types that encapsulate a value whose access is guaranteed to not cause data races and can be used to synchronize memory accesses among different threads.
+* ''n_lock'' use for locking to manage decrement changes of ''usageNO''. Type of this parameter is ''mutex'' that use for sharing resources in multiple program threads.
+* ''usage_cond'' member variable is defined as ''pthread_cond_t'' that monitor condition of decrement changes of ''usageNO''. By calling '''''inc_usage()''''' and '''''dec_usage()''''' this variable change.
+* ''is_erasing'' determining the deletion process is on this node. 
+Some function of this class are:
+* '''''waitForUsage()''''' is protected function that lock node and wait to finish all concurrent usage then unlock the node.
+* The '''''access()''''' function is for new access to node so call '''''inc_usage()''''' function that cause increment of ''usageNO'' by “1”. The '''''release()''''' function finish the access to the node.
+*To prevent concurrent erasing element we call '''''erasing()''''' function. If another erasing process exists on this node, so erasing couldn’t be continued. But this is the first erasing process start erase.
+
+='''4 Test XList'''=
+In the [https://github.com/pdnsoft/PParam/blob/master/examples/xlist_test.cpp test example] there is number of reader, writer, updater and remover that concurrently add or modify the list.
