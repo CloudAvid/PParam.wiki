@@ -128,5 +128,5 @@ Some function of this class are:
 * The '''''access()''''' function is for new access to node so call '''''inc_usage()''''' function that cause increment of ''usageNO'' by “1”. The '''''release()''''' function finish the access to the node.
 *To prevent concurrent erasing element we call '''''erasing()''''' function. If another erasing process exists on this node, so erasing couldn’t be continued. But this is the first erasing process start erase.
 
-='''4 Test XList'''=
+='''4 XList Test'''=
 In the [https://github.com/pdnsoft/PParam/blob/master/examples/xlist_test.cpp test example] there is number of reader, writer, updater and remover that concurrently add or modify the list.
