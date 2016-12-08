@@ -60,15 +60,15 @@ With the knowledge of RCU, the XList class introduced, that implement the RCU me
 * XListNode
 * _XListNode_base
 
-In the [http://support.pdnsoft.com/docs/docs-pics/PParam/XList-model.pdf XList_model]  we model the relation of these classes. Now look at member and functionality of classes. 
-
+In the [http://support.pdnsoft.com/docs/docs-pics/PParam/XList%20model.png XList_model]  we model the relation of these classes. Now look at member and functionality of classes. 
+[[http://support.pdnsoft.com/docs/docs-pics/PParam/XList%20model.png]]
 =='''3.1 XList'''==
 Finally we proceed to describe functionality of XList class.The functions of this class are:
 * The '''''begin()''''' function lock the node that no one can not remove it. in next step create iterator that returns an iterator pointing to the first element in the vector and finally unlock the node.
 * The '''''end()''''' function return an iterator pointing to the end element in the vector. 
 * The '''''rbegin()''''' function return reserve iterator that pointing to begin of list.
 * The '''''rend()''''' function return reserve iterator that pointing to end of list. in figure 2 show the difference between rbegin, begin, end, rend.
-[[http://bayanbox.ir/view/6745994258736030109/rbegin.png|center|figure2]]
+[[http://support.pdnsoft.com/docs/docs-pics/PParam/rbegin.png|center|figure2]]
 * The '''''cbegin()''''' and '''''cend()''''' functions return the const_iterator. It is a reference to a constant value (const T &) and prevents modification of the referenced value.
 * The '''''push_back()''''' function add data to end of list. The function create node and update the list with it.
 This function change the next and previous pointer of list with access to node. Without access to the node, it may someone remove it and pointers not change correctly.
