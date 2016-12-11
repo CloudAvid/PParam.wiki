@@ -1,7 +1,9 @@
 
 ='''1 Introduction'''=
 
-XList is c++ library that implement RCU. Read-Copy Update(RCU) is a computer operating system synchronization mechanism. This mechanism achieves scalability improvements by allowing reads to occur concurrently with updates. RCU supports concurrency between a single updater and multiple readers. RCU is made up of three fundamental mechanisms:
+XList is c++ library that simulates RCU like list in c++.
+
+Read-Copy Update(RCU) is a computer operating system synchronization mechanism. This mechanism achieves scalability improvements by allowing reads to occur concurrently with updates. RCU supports concurrency between a single updater and multiple readers. RCU is made up of three fundamental mechanisms:
 # Publish-Subscribe Mechanism (for insertion)
 # Wait For Pre-Existing RCU Readers to Complete (for deletion)
 # Maintain Multiple Versions of Recently Updated Objects (for readers)
@@ -50,6 +52,8 @@ the output of example source code is:
 0<-->2<-->3<-->4<-->5<-->6<-->7<-->
 </pre>
 
+To see complete example of XList simulation see the [https://github.com/pdnsoft/PParam/blob/master/examples/xlist_test.cpp test example]. In this code there is number of reader, writer, updater and remover that concurrently add or modify node of the list.
+
 ='''3 XList library'''=
 With the knowledge of RCU, the XList class introduced, that implement the RCU mechanism. In XList, reads(concurrent accesses) to any node of list means ”iterators” have been located on that node. XList supports concurrently multiple reads with one write at a time. To do this six class is considered. List of this classes are:
 
@@ -63,7 +67,7 @@ With the knowledge of RCU, the XList class introduced, that implement the RCU me
 In the [http://support.pdnsoft.com/docs/docs-pics/PParam/XList%20model.png XList_model]  we model the relation of these classes. Now look at member and functionality of classes. 
 [[http://support.pdnsoft.com/docs/docs-pics/PParam/XList%20model.png]]
 =='''3.1 XList'''==
-Finally we proceed to describe functionality of XList class.The functions of this class are:
+At first we proceed to describe functionality of XList class.The functions of this class are:
 * The '''''begin()''''' function lock the node that no one can not remove it. in next step create iterator that returns an iterator pointing to the first element in the vector and finally unlock the node.
 * The '''''end()''''' function return an iterator pointing to the end element in the vector. 
 * The '''''rbegin()''''' function return reserve iterator that pointing to begin of list.
@@ -127,6 +131,3 @@ Some function of this class are:
 * '''''waitForUsage()''''' is protected function that lock node and wait to finish all concurrent usage then unlock the node.
 * The '''''access()''''' function is for new access to node so call '''''inc_usage()''''' function that cause increment of ''usageNO'' by “1”. The '''''release()''''' function finish the access to the node.
 *To prevent concurrent erasing element we call '''''erasing()''''' function. If another erasing process exists on this node, so erasing couldn’t be continued. But this is the first erasing process start erase.
-
-='''4 XList Test'''=
-In the [https://github.com/pdnsoft/PParam/blob/master/examples/xlist_test.cpp test example] there is number of reader, writer, updater and remover that concurrently add or modify the list.
