@@ -24,7 +24,7 @@ To iterating on list you can use these functions:
 * The '''''const_rend()''''' and '''''crend()''''' and function return constant reserve iterator that points to end of list.
 
 You can read following example to start with '''_XMixParam''' class:
-<source lang=cpp line>
+<syntaxhighlight lang="c++" line>
 #include <iostream>
 #include <sparam.hpp>
 #include <xparam.hpp>
@@ -89,7 +89,7 @@ int main()
 	cout << server.xml(false, 8, true);
 	return 0;
 }
-</source>
+</syntaxhighlight>
 The output of program is:
 <pre style="color: red">
 <server>
@@ -218,8 +218,6 @@ The output of the program is:
                 <ram_usage>70.8</ram_usage>
             </server>
         </servers>
-        <>
-        </>
 0
         <servers>
             <server>
@@ -265,9 +263,6 @@ Template class for this purpose should support some features. Template should de
 </pre>
 Type can retrieve the tag like "<type>" field and define tag of inherited class. Type also should have '''''public newT()''''' function. This function should allocate appropriate type based on caller type-object. If he couldn't allocate memory, should throw Exception. Template should support '''''public type(type &t) const''''' function that would adjust type based on caller object. This class inherited from '''XSetParam''' class. You can read following example to start with '''XISetParam''' class: 
 <source lang=cpp line>
-#include <iostream>
-#include <sparam.hpp>
-#include <xparam.hpp>
 
 using namespace std;
 using namespace pparam;
