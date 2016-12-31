@@ -24,7 +24,7 @@ To iterating on list you can use these functions:
 * The '''''const_rend()''''' and '''''crend()''''' and function return constant reserve iterator that points to end of list.
 
 You can read following example to start with '''_XMixParam''' class:
-<syntaxhighlight lang="c++" line>
+<source lang="cpp">
 #include <iostream>
 #include <sparam.hpp>
 #include <xparam.hpp>
@@ -89,9 +89,9 @@ int main()
 	cout << server.xml(false, 8, true);
 	return 0;
 }
-</syntaxhighlight>
+</source>
 The output of program is:
-<pre style="color: red">
+<pre>
 <server>
         <ip>3fee::1</ip>
         <uptime>1759412</uptime>
@@ -106,7 +106,7 @@ This class manages set of sub-parameters. Actually it is a mixture parameter tha
 * For clearing all of child parameters call '''''clear()''''' function. 
 * if you want to use search-map, you should call '''''enable_smap()''''' function. this function enable search map and ready him to work with. Call of this function may occur at any time of life-cycle of '''XSetParam''' object.
 * To disable the smap call '''''disable_smap()''''' function. This action disable search by ID or key. The '''''key()''''' function should set parameter key. It should set appropriate '''XParam''' key value in ''_key'' value. It return false or true, means there is any key for this parameter (true) or not (false). For example look at this sample code:
-<source lang=cpp line>
+<source lang="cpp">
 bool key(Key &_key)
 {
 	// set key value
@@ -121,7 +121,7 @@ bool key(Key &_key)
 * If smap disabled you can delete parameters by passing iterator to functions. The '''''del(iterator)''''' and '''''del_soft(iterator)''''' are just like previous functions but only use when smap disabled. You should pass iterator to it.
 
 You can read following example to start with '''XSetParam''' class:
-<source lang=cpp line>
+<source lang="cpp">
 #include <iostream>
 #include <sparam.hpp>
 #include <xparam.hpp>
@@ -203,52 +203,52 @@ int main()
 }
 </source>
 The output of the program is:
-<pre style="color: red">
-	<servers>
-            <server>
+<pre>
+<servers>
+        <server>
                 <ip>3fee::1</ip>
                 <uptime>1759412</uptime>
                 <cpu_usage>27.5</cpu_usage>
                 <ram_usage>44</ram_usage>
-            </server>
-            <server>
+        </server>
+        <server>
                 <ip>192.168.0.1/24</ip>
                 <uptime>687958</uptime>
                 <cpu_usage>56.2</cpu_usage>
                 <ram_usage>70.8</ram_usage>
-            </server>
-        </servers>
+        </server>
+</servers>
 0
-        <servers>
-            <server>
+<servers>
+        <server>
                 <ip>3fee::1</ip>
                 <uptime>1759412</uptime>
                 <cpu_usage>27.5</cpu_usage>
                 <ram_usage>44</ram_usage>
-            </server>
-            <server>
+        </server>
+        <server>
                 <ip>192.168.0.1/24</ip>
                 <uptime>687958</uptime>
                 <cpu_usage>56.2</cpu_usage>
                 <ram_usage>70.8</ram_usage>
-            </server>
-        </servers>
+        </server>
+</servers>
 2
-        <servers>
-            <server>
+<servers>
+        <server>
                 <ip>192.168.0.1/24</ip>
                 <uptime>687958</uptime>
                 <cpu_usage>56.2</cpu_usage>
                 <ram_usage>70.8</ram_usage>
-            </server>
-        </servers>
+        </server>
+</servers>
 1
 </pre>
 =='''2.2 XISetParam'''==
 The '''XISetParam''' class manages set of inherited parameters from template. Suppose we have some inherited parameters from template, and we like to have a set of this parameters: like of C++ that we can have an array of pointers of these inherited classes.
 
 Template class for this purpose should support some features. Template should define a predefined tag as "Type". This tag should be an '''XParam''' inherited class, that can retrieve tag information from xml-string.
-<pre style="color: red">
+<pre>
 <list>
 	<elem>
 	...
@@ -261,8 +261,8 @@ Template class for this purpose should support some features. Template should de
     ...
 </list>
 </pre>
-Type can retrieve the tag like "<type>" field and define tag of inherited class. Type also should have '''''public newT()''''' function. This function should allocate appropriate type based on caller type-object. If he couldn't allocate memory, should throw Exception. Template should support '''''public type(type &t) const''''' function that would adjust type based on caller object. This class inherited from '''XSetParam''' class. You can read following example to start with '''XISetParam''' class: 
-<source lang=cpp line>
+Type can retrieve the tag like "type" field and define tag of inherited class. Type also should have '''''public newT()''''' function. This function should allocate appropriate type based on caller type-object. If he couldn't allocate memory, should throw Exception. Template should support '''''public type(type &t) const''''' function that would adjust type based on caller object. This class inherited from '''XSetParam''' class. You can read following example to start with '''XISetParam''' class:
+<source lang="cpp">
 
 using namespace std;
 using namespace pparam;
@@ -447,7 +447,7 @@ int main()
 }
 </source>
 The output of program is:
-<pre style="color: red">
+<pre>
 <user_list>
     <user>
         <role>administrator</role>
