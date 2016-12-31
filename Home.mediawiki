@@ -3,9 +3,9 @@
 ==1.1 introduction==
 PParam is a portable parameter(data structure) definition framework for C++. By PParam, developers could define their parameters, and then easily convert them to XML/JSON and read/write the parameters from/to files or databases.
 ==1.2 libraries==
-PParam contains [https://github.com/pdnsoft/PParam/wiki/XList XParam] library. If you want to earn knowledge of this library click on the link.
+PParam contains [https://github.com/pdnsoft/PParam/wiki/XParam XParam] library. If you want to earn knowledge of this library click on the link.
 
-PParam contains [https://github.com/pdnsoft/PParam/wiki/XList SParam] library. If you want to earn knowledge of this library click on the link.
+PParam contains [https://github.com/pdnsoft/PParam/wiki/SParam SParam] library. If you want to earn knowledge of this library click on the link.
 
 PParam contains [https://github.com/pdnsoft/PParam/wiki/XList XList] library. If you want to earn knowledge of this library click on the link.
 
