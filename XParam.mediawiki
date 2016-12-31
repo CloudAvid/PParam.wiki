@@ -1,4 +1,4 @@
-='''1 XParam'''=
+='''1 Introduction'''=
 '''XParam''' is part of '''PParam''' namespace. This class is base for other classes. this class and it's inherited class defines common parameter structures for managing/manipulating them. This class include some inherited classes that explain relation of this classes. In [ XParam_model] you can see the classes hierarchy.
 [[]]
 
@@ -827,7 +827,7 @@ terminate called after throwing an instance of 'pparam::Exception'
 Aborted (core dumped)
 </pre>
 
-=='''3.3 XIntParam class'''==
+=='''3.3 XIntParam'''==
 This template class defines a parameter template integer value. In this class you set minimum and maximum parameter that check value boundaries. If maximum parameter is less than minimum means we don't want to check parameter boundaries. You can construct this class by passing parameter name as ''string'' type and rage maximum/minimum rage of it. After you constrct the class you can use these functions:
 * You can assign ''string'', ''template'' and ''XParm'' value to object by calling '''''operator=()'''''.
 * To get value in type of string call '''''value()''''' function and if you want to get template value call '''''get_value()''''' function.
@@ -915,7 +915,7 @@ The output of program is:
 <enum2>blue</enum2>
 </pre>
 
-='''4 XParam class'''=
+='''4 XParam'''=
 This class is abstract class and define comman attributes and functions for X-Parameters. This class have three protected members.
 # The ''pname'' parameter value is name of parameter in config repository in type of ''string''.
 # The ''version'' parameter value shows the parameter version in type of ''string''.
