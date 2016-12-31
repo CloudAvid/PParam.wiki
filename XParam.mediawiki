@@ -1,0 +1,939 @@
+='''1 XParam'''=
+'''XParam''' is part of '''PParam''' namespace. This class is base for other classes. this class and it's inherited class defines common parameter structures for managing/manipulating them. This class include some inherited classes that explain relation of this classes. In [http://support.pdnsoft.com/docs/docs-pics/PParam/XList%20model.png XParam_model] you can see the classes hierarchy.
+[[http://support.pdnsoft.com/docs/docs-pics/PParam/XList%20model.png]]
+
+='''2 _XMixParam'''=
+This class defines and manages a parameter with some sub-parameter. This class constructor get parameter name as string type and construct it. The virtual functions of this class defied as:
+
+* There is three assign operator in this class. First you can pass ''XParam::XmlNode'' type and it returns ''XParam'' type. In second function you can pass ''string'' type. Finally you can pass ''XParam'' type to assign value of this types. Also this class defines equal operator '''''operator() ==''''' and nonequal operator '''''operator() !=''''' that get ''XParam'' type. if a class Inherit from this class, it should implement these functions due to the class functionality.
+* The '''''_xml(bool, int, string)''''' function return parameter in XML format. first input is in type of ''bool'' that specify show runtime parameters in xmlstring or no. The second input is in type of integer that specify number of indent. And final input is in type of string that indicate the end line of XML string.
+* There is there '''''value()''''' functions. All of these funtions should be implement in a class that inherit from this class. First '''''value()''''' function is with no input parameter and it returns class value in type of ''string''. Second, you can pass index of sub-parameter in type of ''int'' and due to the functionality of this class it returns class value in ''XParam'' type. Finally you can get value in type of ''XParam'' if you pass name of parameter in type of ''string''.
+* The '''''reset()''''' function reset the value of sub-parameter in attention to the class that inherited from this class. you can set default values in this function.
+* The '''''verify()''''' function verifies the value of parameter and if no error it return true in type of ''bool'' otherwise throws an exception. Also this function should implement in the class that inherited from this class.
+* The '''''addParam()''''' function add a sub-parameter to list of sub-parameters. this function get ''XParam'' parameter and add it to list.
+
+To iterating on list you can use these functions:
+* The '''''size()''''' function return size of list in ''XUInt'' type.
+* The '''''begin()''''' function return iterator that points to begin of list.
+* The '''''end()''''' function return iterator that points to end of list.
+* The '''''const_begin()''''' and '''''cbegin()''''' function return constant iterator that points to begin of list.
+* The '''''const_end()''''' and '''''cend()''''' and function return constant iterator that points to end of list.
+* The '''''rbegin()''''' function return reserve iterator that points to begin of list.
+* The '''''rend()''''' function return reserve iterator that points to end of list.
+* The '''''const_rbegin()''''' and '''''crbegin()''''' function return constant reserve iterator that points to begin of list.
+* The '''''const_rend()''''' and '''''crend()''''' and function return constant reserve iterator that points to end of list.
+
+You can read following example to start with \textbf{XMixParam} class:
+<source lang=cpp line>
+#include <iostream>
+#include <sparam.hpp>
+#include <xparam.hpp>
+
+using namespace std;
+using namespace pparam;
+
+class Server : public XMixParam
+{
+public:
+	Server() :
+		XMixParam("server"),
+		ip("ip"),
+		uptime("uptime", 0, -1),
+		cpuUsage("cpu_usage", 0, 100),
+		ramUsage("ram_usage", 0, 100)
+	{
+		addParam(&ip);
+		addParam(&uptime);
+		addParam(&cpuUsage);
+		addParam(&ramUsage);
+	}
+	bool key(string &_key)
+	{
+		_key = ip.value();
+		return true;
+	}
+	string value() const 
+	{
+		string str;
+		str.append(ip.value());
+		str.append(uptime.value());
+		str.append(cpuUsage.value());
+		str.append(ramUsage.value());
+		return str; 
+	}
+	void reset()
+	{
+		ip.reset();
+		uptime.reset();
+		cpuUsage.reset();
+		ramUsage.reset();
+	}
+	
+	IPxParam		ip;
+	XIntParam<XULong>	uptime;
+	XIntParam<XFloat>	cpuUsage;
+	XIntParam<XFloat>	ramUsage;
+};
+int main()
+{
+	Server	server;
+	try {
+		server.ip = "3fee::1";
+		server.uptime = 1759412;
+		server.cpuUsage = 27.5f;
+		server.ramUsage = 44.0f;
+	} catch (Exception &exception) {
+		cout << exception.what() << endl;
+		return -1;
+	}
+	cout << server.xml(false, 8, true);
+	return 0;
+}
+</source>
+The output of program is:
+<pre style="color: red">
+<server>
+        <ip>3fee::1</ip>
+        <uptime>1759412</uptime>
+        <cpu_usage>27.5</cpu_usage>
+        <ram_usage>44</ram_usage>
+</server>
+</pre>
+
+==='''2.1 XSetParam'''===
+This class manages set of sub-parameters. Actually it is a mixture parameter that his sub-parameters  are from same type and number of them is variable. To construct this class you can pass parameter name in type of \textit{string} and it ready to be use. The functions of this class introduced as:
+* To add object to set of parameters call '''''addT()''''' function. Be careful that T should support operator “=” for this function. This function return pointer to new created object from new object. Actually this function call \textbf{addParam()} function. The \textbf{addParam()} function get XParam argument to add it in the list. So if you want to clone the object call '''''addT()''''' function otherwise call '''''addParam()''''' function.
+* For clearing all of child parameters call '''''clear()''''' function. 
+* if you want to use search-map, you should call '''''enable_smap()''''' function. this function enable search map and ready him to work with. Call of this function may occur at any time of life-cycle of '''XSetParam''' object.
+* To disable the smap call '''''disable_smap()''''' function. This action disable search by ID or key. The '''''key()''''' function should set parameter key. It should set appropriate '''XParam''' key value in ''_key'' value. It return false or true, means there is any key for this parameter (true) or not (false). For example look at this sample code:
+<br />
+<pre style="color: red">
+bool key(Key &_key)
+{
+	// set key value
+	_key = KEY_VALUE;
+	if ("I HAVE A KEY") return true;
+	if ("I DON'T HAVE ANY KEY") return false;
+}
+</pre>
+* To find parameter base on key call '''''find()''''' function. You should call this function when smap has been enabled.
+* By finding parameters with highest and lowest key call '''''max()''''' and '''''min()''''' functions. You should call this function when smap has been enabled. These functions return pointer to '''XParam'''.
+* Delete parameter can be done with '''''del(key)''''' and '''''del_soft(key)''''' functions by pass key parameter. By calling '''''del()''''' function parameter will delete from storage structure and memory. But if you call '''''del_soft(key)''''' function, it only delete parameter from storage structure. You should call this function when smap has been enabled.
+* If smap disabled you can delete parameters by passing iterator to functions. The '''''del(iterator)''''' and '''''del_soft(iterator)''''' are just like previous functions but only use when smap disabled. You should pass iterator to it.
+
+You can read following example to start with '''''XSetParam''''' class:
+<source lang=cpp line>
+#include <iostream>
+#include <sparam.hpp>
+#include <xparam.hpp>
+
+using namespace std;
+using namespace pparam;
+
+class Server : public XMixParam
+{
+public:
+	Server() :
+		XMixParam("server"),
+		ip("ip"),
+		uptime("uptime", 0, -1),
+		cpuUsage("cpu_usage", 0, 100),
+		ramUsage("ram_usage", 0, 100)
+	{
+		addParam(&ip);
+		addParam(&uptime);
+		addParam(&cpuUsage);
+		addParam(&ramUsage);
+	}
+	bool key(string &_key)
+	{
+		_key = ip.value();
+
+		return true;
+	}
+
+	IPxParam		ip;
+	XIntParam<XULong>	uptime;
+	XIntParam<XFloat>	cpuUsage;
+	XIntParam<XFloat>	ramUsage;
+};
+
+class Servers : public XSetParam<Server,string>
+{
+public:
+	Servers() :
+		XSetParam<Server,string>("servers")
+	{
+		enable_smap();
+	}
+	Servers(Servers &&servers) : XSetParam<Server,string>(std::move(servers))
+	{ }
+};
+
+int main()
+{
+	Server	server;
+	Servers	servers;
+
+	try {
+		server.ip = "3fee::1";
+		server.uptime = 1759412;
+		server.cpuUsage = 27.5f;
+		server.ramUsage = 44.0f;
+		servers.addT(server);
+		server.ip = "192.168.0.1/24";
+		server.uptime = 687958;
+		server.cpuUsage = 56.2f;
+		server.ramUsage = 70.8f;
+		servers.addT(server);
+	} catch (Exception &exception) {
+		cout << exception.what() << endl;
+		return -1;
+	}
+	cout << servers.xml(false, 8, true);
+	Servers servers2(std::move(servers));
+	cout << servers.xml(false, 8, true);
+	cout << servers.size() << endl;
+	cout << servers2.xml(false, 8, true);
+	cout << servers2.size() << endl;
+	vector<XParam*>::iterator it = servers2.begin();
+    servers2.del(it);
+    cout << servers2.xml(false, 8, true);
+	cout << servers2.size() << endl;
+	return 0;
+}
+</source>
+The output of the program is:
+<pre style="color: red">
+	<servers>
+            <server>
+                <ip>3fee::1</ip>
+                <uptime>1759412</uptime>
+                <cpu_usage>27.5</cpu_usage>
+                <ram_usage>44</ram_usage>
+            </server>
+            <server>
+                <ip>192.168.0.1/24</ip>
+                <uptime>687958</uptime>
+                <cpu_usage>56.2</cpu_usage>
+                <ram_usage>70.8</ram_usage>
+            </server>
+        </servers>
+        <>
+        </>
+0
+        <servers>
+            <server>
+                <ip>3fee::1</ip>
+                <uptime>1759412</uptime>
+                <cpu_usage>27.5</cpu_usage>
+                <ram_usage>44</ram_usage>
+            </server>
+            <server>
+                <ip>192.168.0.1/24</ip>
+                <uptime>687958</uptime>
+                <cpu_usage>56.2</cpu_usage>
+                <ram_usage>70.8</ram_usage>
+            </server>
+        </servers>
+2
+        <servers>
+            <server>
+                <ip>192.168.0.1/24</ip>
+                <uptime>687958</uptime>
+                <cpu_usage>56.2</cpu_usage>
+                <ram_usage>70.8</ram_usage>
+            </server>
+        </servers>
+1
+</pre>
+==='''2.2 XISetParam'''===
+The '''XISetParam''' class manages set of inherited parameters from template. Suppose we have some inherited parameters from template, and we like to have a set of this parameters: like of C++ that we can have an array of pointers of these inherited classes.
+
+Template class for this purpose should support some features. Template should define a predefined tag as "Type". This tag should be an '''XParam''' inherited class, that can retrieve tag information from xml-string.
+<pre style="color: red">
+<list>
+	<elem>
+	...
+		<type> ddd </type>
+	...
+	</elem>
+    <elem>
+	...
+   </elem>
+    ...
+</list>
+</pre>
+Type can retrieve the tag like "<type>" field and define tag of inherited class. Type also should have '''''public newT()''''' function. This function should allocate appropriate type based on caller type-object. If he couldn't allocate memory, should throw Exception. Template should support '''''public type(type &t) const''''' function that would adjust type based on caller object. This class inherited from '''XISetParam''' class. You can read following example to start with '''XISetParam''' class: 
+<source lang=cpp line>
+#include <iostream>
+#include <sparam.hpp>
+#include <xparam.hpp>
+
+using namespace std;
+using namespace pparam;
+
+class User;
+
+class UserRole : public XMixParam
+{
+public:
+	enum Role {
+		ADMINISTRATOR,
+		REMOTE,
+		MAX
+	};
+
+	UserRole() :
+		XMixParam("user"),
+		role("role", ADMINISTRATOR)
+	{
+		addParam(&role);
+	}
+	void set_role(const int _role)
+	{
+		role = _role;
+	}
+	User *newT() throw (Exception);
+
+public:
+	static const string	typeString[MAX];
+
+private:
+	XEnumParam<UserRole>	role;
+};
+
+class User : public XMixParam
+{
+public:
+	typedef	UserRole	Type;
+
+	User() :
+		XMixParam("user"),
+		role("role"),
+		username("username"),
+		password("password")
+	{
+		addParam(&role);
+		addParam(&username);
+		addParam(&password);
+
+		password.set_runtime();
+	}
+	virtual void type(Type &_type) const
+	{
+	}
+	void set_role(const string _role)
+	{
+		role = _role;
+	}
+	string get_username()
+	{
+		return username.value();
+	}
+	void set_username(const string _username)
+	{
+		username = _username;
+	}
+	void set_password(const string _password)
+	{
+		password = _password;
+		password.encrypt_md5();
+	}
+
+private:
+	XTextParam	role;
+	XTextParam	username;
+	CryptoParam	password;
+};
+
+class Administrator : public User
+{
+public:
+	Administrator() :
+		legalMAC("legal_mac")
+	{
+		addParam(&legalMAC);
+
+		set_role("administrator");
+	}
+	virtual void type(Type &_type) const
+	{
+		_type.set_role(UserRole::ADMINISTRATOR);
+	}
+	void set_legalMAC(const string mac)
+	{
+		legalMAC = mac;
+	}
+
+private:
+	MACAddressParam	legalMAC;
+};
+
+class RemoteUser : public User
+{
+public:
+	RemoteUser() :
+		domain("domain"),
+		legalIPList("legal_ip_list")
+	{
+		addParam(&domain);
+		addParam(&legalIPList);
+
+		set_role("remote");
+	}
+	virtual void type(Type &_type) const
+	{
+		_type.set_role(UserRole::REMOTE);
+	}
+	void set_domain(const string _domain)
+	{
+		domain = _domain;
+	}
+	void addlegalIP(const string ip)
+	{
+		IPxParam	ipx("ip");
+
+		ipx = ip;
+		legalIPList.addT(ipx);
+	}
+
+private:
+	XTextParam	domain;
+	IPxList		legalIPList;
+};
+
+class UserList : public XISetParam<User>
+{
+public:
+	UserList() :
+		XISetParam<User>("user_list")
+	{
+	}
+};
+
+const string	UserRole::typeString[MAX] = {
+					"administrator",
+					"remote"
+					};
+
+User *UserRole::newT() throw (Exception)
+{
+	if (role.get_value() == ADMINISTRATOR)
+		return new Administrator;
+	if (role.get_value() == REMOTE)
+		return new RemoteUser;
+
+	throw Exception("Undefined user", TracePoint("user"));
+}
+
+int main()
+{
+	Administrator	administrator;
+	RemoteUser	remoteUser;
+	UserList	userList;
+
+	try {
+		administrator.set_username("admin");
+		administrator.set_password("admin");
+		administrator.set_legalMAC("3f:4e:bc:fd:6a:8f");
+		userList.addT(administrator);
+		remoteUser.set_username("remote");
+		remoteUser.set_password("remote");
+		remoteUser.set_domain("example");
+		remoteUser.addlegalIP("192.168.0.1/24");
+		remoteUser.addlegalIP("3fee::1");
+		userList.addT(remoteUser);
+	} catch (Exception &exception) {
+		cout << exception.what() << endl;
+	}
+	cout << userList.xml(true, 8, true);
+
+	return 0;
+}
+</source>
+The output of program is:
+<pre style="color: red">
+<user_list>
+    <user>
+        <role>administrator</role>
+        <username>admin</username>
+        <password>21232f297a57a5a743894a0e4a801fc3</password>
+        <legal_mac>3f:4e:bc:fd:6a:8f</legal_mac>
+    </user>
+    <user>
+        <role>remote</role>
+        <username>remote</username>
+        <password>2c18e486683a3db1e645ad8523223b72</password>
+        <domain>example</domain>
+        <legal_ip_list>
+            <ipx>192.168.0.1/24</ipx>
+            <ipx>3fee::1</ipx>
+        </legal_ip_list>
+    </user>
+</user_list>
+</pre>
+
+==='''2.3 XListParam'''===
+The '''XListParam''' class create '''XList''' of '''XParam''' parameters. This class contains function as bellow:
+* To clear all child parameters call '''''clear()''''' or '''''reset()''''' functions. 
+* If you want to find parameter base on id call '''''find(Key)''''' function by the key of parameter. But you should call this function when smap has been enabled. The function return iterator of found parameter.
+* The lowest or highest parameter can be find by call '''''max()''''' and '''''min()''''' function. these functions return iterator that points to the parameter.
+* To delete an element call '''''xdel_prepare()''''' function. By call this function no one could see removed element by iterating on list. You can pass key of element and get iterator of this element or pass iterator to it and find deletion done or not. Remember this action done in critical section.
+* The '''''xdel()''''' function get iterator to the member and delete it permanently.
+* The '''''xdel_soft()''''' function is like '''''xdel()''''' function, but the difference of them that this function returns member with permanent deletion.
+You can read following example to start with '''XListParam''' class:
+<source lang=cpp line>
+#include <iostream>
+#include <sparam.hpp>
+#include <xparam.hpp>
+
+using namespace pparam;
+using namespace std;
+
+class User;
+
+class UserRole : public XMixParam
+{
+public:
+	enum Role {
+		ADMINISTRATOR,
+		REMOTE,
+		MAX
+	};
+
+	UserRole() :
+		XMixParam("user"),
+		role("role", ADMINISTRATOR)
+	{
+		addParam(&role);
+	}
+	void set_role(const int _role)
+	{
+		role = _role;
+	}
+	User *newT() throw (Exception);
+
+public:
+	static const string	typeString[MAX];
+
+private:
+	XEnumParam<UserRole>	role;
+};
+
+class User : public XMixParam
+{
+public:
+	typedef	UserRole	Type;
+
+	User() :
+		XMixParam("user"),
+		role("role"),
+		username("username"),
+		password("password")
+	{
+		addParam(&role);
+		addParam(&username);
+		addParam(&password);
+		password.set_runtime();
+	}
+	virtual void type(Type &_type) const
+	{
+	}
+	bool key(string &_key)
+	{
+		_key = username.value();
+
+		return true;
+	}
+	void set_role(const string _role)
+	{
+		role = _role;
+	}
+	string get_username()
+	{
+		return username.value();
+	}
+	void set_username(const string _username)
+	{
+		username = _username;
+	}
+	void set_password(const string _password)
+	{
+		password = _password;
+		password.encrypt_md5();
+	}
+
+private:
+	XTextParam	role;
+	XTextParam	username;
+	CryptoParam	password;
+};
+
+class Administrator : public User
+{
+public:
+	Administrator() :
+		legalMAC("legal_mac")
+	{
+		addParam(&legalMAC);
+
+		set_role("administrator");
+	}
+	virtual void type(Type &_type) const
+	{
+		_type.set_role(UserRole::ADMINISTRATOR);
+	}
+	void set_legalMAC(const string mac)
+	{
+		legalMAC = mac;
+	}
+
+private:
+	MACAddressParam	legalMAC;
+};
+
+class RemoteUser : public User
+{
+public:
+	RemoteUser() :
+		domain("domain"),
+		legalIPList("legal_ip_list")
+	{
+		addParam(&domain);
+		addParam(&legalIPList);
+
+		set_role("remote");
+	}
+	virtual void type(Type &_type) const
+	{
+		_type.set_role(UserRole::REMOTE);
+	}
+	void set_domain(const string _domain)
+	{
+		domain = _domain;
+	}
+	void addlegalIP(const string ip)
+	{
+		IPxParam	ipx("ip");
+
+		ipx = ip;
+		legalIPList.addT(ipx);
+	}
+
+private:
+	XTextParam	domain;
+	IPxList		legalIPList;
+};
+
+class UserList : public XListParam<User,string>
+{
+public:
+	typedef	XListParam<User,string>::iterator	ListIterator;
+
+	UserList() :
+		XListParam<User,string>("user_list")
+	{
+		enable_smap();
+	}
+};
+
+const string	UserRole::typeString[MAX] = {
+					"administrator",
+					"remote"
+					};
+
+User *UserRole::newT() throw (Exception)
+{
+	if (role.get_value() == ADMINISTRATOR)
+		return new Administrator;
+	if (role.get_value() == REMOTE)
+		return new RemoteUser;
+
+	throw Exception("Undefined user", TracePoint("user"));
+}
+
+int main()
+{
+	Administrator		administrator;
+	RemoteUser		*remoteUser;
+	RemoteUser		remoteUsr;
+	UserList		userList;
+	UserList::ListIterator	listIterator;
+
+	try {
+		userList.loadXmlDoc("user_list.xml");
+		administrator.set_username("admin1");
+		administrator.set_password("pass1");
+		userList.addT(administrator);
+		administrator.set_username("admin2");
+		administrator.set_password("pass2");
+		userList.addT(administrator);
+
+		remoteUsr.set_username("user1");
+		remoteUsr.set_password("pass1");
+		remoteUsr.addlegalIP("192.168.0.1");
+		userList.addT(remoteUsr);
+		remoteUsr.set_username("user2");
+		remoteUsr.set_password("pass2");
+		userList.addT(remoteUsr);
+
+	} catch (Exception &exception) {
+		cout << exception.what() << endl;
+	}
+	for (listIterator = userList.begin(); listIterator != userList.end();
+			++listIterator) {
+		remoteUser = dynamic_cast<RemoteUser*>(*listIterator);
+		if (remoteUser)
+			cout <<"user: "
+				<< remoteUser->get_username() << endl;
+	}
+	cout << userList.xml();
+	listIterator = userList.find("user2");
+	remoteUser = dynamic_cast<RemoteUser*>(*listIterator);
+	cout << remoteUser->xml() << endl;
+	userList.del(listIterator);
+	try {
+		userList.saveXmlDoc("user_list.xml");
+	} catch (Exception &exception) {
+		cout << exception.what() << endl;
+	}
+	return 0;
+}
+</source>
+The output of program is:
+<pre style="color: red">
+<user_list>
+	<user>
+		<role>administrator</role>
+		<username>admin</username>
+		<legal_mac>3f:4e:bc:fd:6a:8f</legal_mac>
+	</user>
+	<user>
+		<role>remote</role>
+		<username>test</username>
+		<domain>example</domain>
+		<legal_ip_list>
+			<ipx>192.168.0.1/24</ipx>
+			<ipx>3fee::1</ipx>
+		</legal_ip_list>
+	</user>
+	<user>
+		<role>administrator</role>
+		<username>root</username>
+		<legal_mac>00:00:00:00:00:00</legal_mac>
+	</user>
+	<user>
+		<role>administrator</role>
+		<username>admin1</username>
+		<legal_mac>00:00:00:00:00:00</legal_mac>
+	</user>
+	<user>
+		<role>administrator</role>
+		<username>admin2</username>
+		<legal_mac>00:00:00:00:00:00</legal_mac>
+	</user>
+	<user>
+		<role>remote</role>
+		<username>user1</username>
+		<domain></domain>
+		<legal_ip_list>
+			<ipx>192.168.0.1</ipx>
+		</legal_ip_list>
+	</user>
+	<user>
+		<role>remote</role>
+		<username>user2</username>
+		<domain></domain>
+		<legal_ip_list>
+			<ipx>192.168.0.1</ipx>
+		</legal_ip_list>
+	</user>
+</user_list>
+<user>
+	<role>remote</role>
+	<username>user2</username>
+	<domain></domain>
+	<legal_ip_list>
+		<ipx>192.168.0.1</ipx>
+	</legal_ip_list>
+</user>
+</pre>
+
+=='''3 XSingleParam'''==
+This class inherited from '''XParam''' class. It defines a single object. This class is abstract, so real objects should be implemented as inherited classes. By constructing this class you can pass name of parameter in type of ''string'' and use it. The virtual function of this class are:
+* '''''&operator = (const XmlNode *node)''''' this operator read parameter value from xml config file that node pointer to parameter node in XML document.
+* '''''operator == (const XParam &)''''' the equal operator return boolean type that the compared parameters are equal or no.
+* '''''operator != (const XParam &)''''' the unequal operator return boolean type that the compared parameters are unequal or no.
+* '''''_xml(bool show_runtime, const int &indent, const string &endl)''''' this function return parameter in XML format.
+
+==='''3.1 XTextParam'''===
+This class defines a parameter with the text value. This class can be constrcut by pass parameter name as ''string'' type. The class functions are:
+* The '''''set_cdata()''''' function set cdata parameter value. This parameter determines generating XML in CDATA format or no.
+* The '''''set_value()''''' function overridden with two type string and char argument. By this function you set value to class value parameter. 
+* We have two function '''''get_value()''''' and '''''value()''''' that return string value. There is a little different between these functions. By call '''''value()''''' function, it return ''string'' value in format of CDATA if enabled by user but the '''''get_value()''''' function return only the value.
+* If you want to set value by different type like string, char, XParam and XTextParam you should call '''''operator=()'''''. This function overloaded and assign argument to class parameters.
+You can read following example to start with '''XTextParam''' class:
+<source lang=cpp line>
+#include <iostream>
+#include <xparam.hpp>
+
+using namespace pparam;
+using namespace std;
+
+int main(){
+        XTextParam text1("text1");
+        text1.operator=("this is the first text");
+        if(!text1.empty()){
+                cout << text1.xml() << endl;
+        }
+
+        XTextParam text2("text2");
+        text2.set_value("this is the second text");
+        text2.set_cdata(true);
+        if(!text2.empty()){
+                cout << text2.xml() << endl;
+        }
+        return 0;
+}
+</source>
+The output of program is:
+<pre style="color: red">
+<text1>this is the first text</text1>
+<text2><![CDATA[this is the second text]]></text2>
+</pre>
+
+==='''3.2 XFloatParam'''===
+In case of float parameter you can use XFloatParam class. This class construct class with name of parameter and boundaries of float number or pass XFloatParam value to constructor. The assign operator gets \textit{string}, \textit{float}, \textit{XFloatParam} and \textit{XParam}. This operation can be done with \textbf{operator=()} function. all other functions do same as XintParam. 
+you can read following example to start with \textbf{XFloatParam} class:
+\begin{lstlisting}[language = c++]
+#include <iostream>
+#include <xparam.hpp>
+
+using namespace pparam;
+using namespace std;
+
+int main(){
+	XFloatParam float1("float1", 1.1, 0.12);
+	float1.operator=("3.14");
+	cout << float1.xml() << endl;
+
+	XFloatParam float2("float2", 10.5, 50.56);
+	float2.reset();
+	cout << float2.xml() << endl;
+	float2.set_value(51.3);
+	cout << float2.xml() << endl;
+}
+</source>
+The output of program is:
+<pre style="color: red">
+<float1>3.140000</float1>
+<float2>10.500000</float2>
+terminate called after throwing an instance of 'pparam::Exception'
+Aborted (core dumped)
+</pre>
+
+==='''3.3 XIntParam class'''===
+This template class defines a parameter template integer value. In this class you set minimum and maximum parameter that check value boundaries. If maximum parameter is less than minimum means we don't want to check parameter boundaries. You can construct this class by passing parameter name as ''string'' type and rage maximum/minimum rage of it. After you constrct the class you can use these functions:
+* You can assign ''string'', ''template'' and ''XParm'' value to object by calling '''''operator=()'''''.
+* To get value in type of string call '''''value()''''' function and if you want to get template value call '''''get_value()''''' function.
+* If you want to reset your value call '''''reset()''''' function that change value to minimum value.
+* To set your value call '''''set_value()''''' function that check the boundaries and if value is in range set value otherwise throw exception.
+* The '''''Operator++()''''' and '''''Operator--()''''' operators respectively increase and decrease the value of parameter.
+You can read following example to start with '''XIntParam''' class:
+<source lang=cpp line>
+#include <iostream>
+#include <xparam.hpp>
+
+using namespace pparam;
+using namespace std;
+
+int main(){
+	XIntParam<int> int1("int1", 1, 0);
+        int1.operator=("10");
+        cout << int1.xml() << endl;
+        int1.operator++();
+        cout << int1.value() << endl;
+
+        XIntParam<int> int2("int2", 10, 50);
+        int2.set_value(40);
+        cout << int2.xml() << endl;
+        int2.reset();
+        cout << int2.xml() << endl;        
+}
+</source>
+The output of program is:
+<pre style="color: red">
+<int1>10</int1>
+11
+<int2>40</int2>
+<int2>10</int2>
+</pre>
+
+==='''3.4 XEnumParam'''===
+This template class defines a parameter with enumeration values. Also you can use class enumeration as template. This class have default value and parameter value. By pass parameter name and default value to constructor the class is ready to use. The function of this class are:
+* By assign ''string'', ''int'', ''XEnumParam'' and ''XParam'' type to the object call '''''operator=()''''' function.
+* By set value call '''''set_value()''''' function that check if value in range of enumeration assign it to value member otherwise throw exception.
+* If you call '''''value()''''' function check value enumeration bound and return string value.
+You can read following example to start with \textbf{XEnumParam} class:
+<source lang=cpp line>
+#include <iostream>
+#include <xparam.hpp>
+
+using namespace pparam;
+using namespace std;
+
+class Colors
+{
+public:
+	enum Color {
+		Red,
+		Green,
+		Blue,
+		Black,
+		White,
+		MAX = 5,
+	};
+	static const string typeString[MAX];
+};
+
+const string Colors::typeString[Colors::MAX]={"red", "green", 
+	"blue", "black", "white"};
+
+int main(){
+	XEnumParam<Colors> enum1("enum1", Colors::Color::Red);
+	enum1.operator=(Colors::Color::Green);
+	cout << enum1.xml() << endl;
+
+	XEnumParam<Colors> enum2("enum2", Colors::Color::White);
+	enum2.operator=(Colors::Color::Green);
+	enum2.reset();
+	cout << enum2.xml() << endl;
+	enum2.set_value(Colors::Color::Blue);
+	cout << enum2.xml() << endl;
+	return 0;
+}
+</source>
+The output of program is:
+<pre style="color: red">
+<enum1>green</enum1>
+<enum2>white</enum2>
+<enum2>blue</enum2>
+</pre>
+
+=='''4 XParam class'''==
+This class is abstract class and define comman attributes and functions for X-Parameters. This class have three protected members.
+# The ''pname'' parameter value is name of parameter in config repository in type of ''string''.
+# The ''version'' parameter value shows the parameter version in type of ''string''.
+# The ''runtime'' parameter value indicate that this is a run time parameter or no by default it is false. runtime parameter is an specific parameter that his value wouldn't write to parameter repository. e.g. we can't see him in xml config file.
+To construct this class you can use three constructor. If you don't pass argument to constructor it set default value to members. By knowing the parameter name we send it to constructor and other members get default values. The function of this class are:
+* The '''''loadXmlStr(string, XmlParser)''''' and '''''loadXmlDoc(string, XmlParser)''''' functions are same but the difference between them is first parameter. If you have XML string call first function otherwise if you have XML file call second function. This function read XML and load parameters. Second function argument is a parser pointer to the specified parser to use it.
+* To save the XML output of xparam in specified file call '''''saveXmlDoc(xdoc, show_runtime, &indent, with_endl)''''' function. ''xdoc'' is path of save file, ''show_runtime'' determine write run time in XML file or no, ''indent'' specified number of space from beginning of line and final argument is ''with_endl'' that insert new line at the end of line.
+* To get parameter value call '''''value()''''' function. 
+* To reset parameter value to default call '''''reset()''''' function.
+* The '''''verify()''''' function verifies parameter value. This function should be used after reading the parameter value from config repository. 
+* '''''set_pname()''''', '''''set_version()''''' and '''''set_runtime()''''' functions set parameters for class members.
+* '''''get_pname()''''', '''''get_version()''''' and '''''is_runtime()''''' functions get parameters from class members.
+* '''''is_empty()''''' function returns that this parameter is empty or no.
+* To get database related type of this parameter call '''''getDataType()''''' function.
+* the '''''is_myNode(XmlNode *node)''''' is the node  pointer to parameter node in XML document for mine or no. it verifies parameter name and version(if not empty) attribute.
