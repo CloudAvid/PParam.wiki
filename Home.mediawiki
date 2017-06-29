@@ -11,7 +11,8 @@ PParam contains [https://github.com/pdnsoft/PParam/wiki/XList XList] library. If
 
 =2 PParam Example=
 This is a simple example to help you programming with this library.
-<source lang=cpp line>
+```C
+
 #include <iostream>
 #include <sparam.hpp>
 #include <xparam.hpp>
@@ -262,7 +263,7 @@ int main()
 	cout << deviceList.xml() << endl;
 	return 0;
 }
-</source>
+```
 The output of this code is:
 <br />
 <pre style="color: red">
