@@ -24,7 +24,7 @@ To iterating on list you can use these functions:
 * The '''''const_rend()''''' and '''''crend()''''' and function return constant reserve iterator that points to end of list.
 
 You can read following example to start with '''_XMixParam''' class:
-<source lang="cpp">
+```C
 #include <iostream>
 #include <sparam.hpp>
 #include <xparam.hpp>
@@ -89,7 +89,7 @@ int main()
 	cout << server.xml(false, 8, true);
 	return 0;
 }
-</source>
+```
 The output of program is:
 <pre>
 <server>
